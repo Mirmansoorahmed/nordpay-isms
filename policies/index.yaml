@@ -1,0 +1,52 @@
+# Machine-readable policy metadata for the policy-currency KPI (R-KPI.1).
+# review_cadence_months = how often the policy must be reviewed.
+# last_reviewed + cadence vs the review "as of" date determines currency.
+# as_of is the date KPIs are computed against for the currency check.
+
+as_of: "2026-11-01"
+
+policies:
+  - id: pol-infosec
+    title: "Information Security Policy"
+    file: "policies/information-security-policy.md"
+    owner: "ISB"
+    version: "1.2"
+    review_cadence_months: 12
+    last_reviewed: "2026-05-01"
+    annex_a: ["A.5.1", "A.5.2", "A.5.4"]
+
+  - id: pol-aup
+    title: "Acceptable Use Policy"
+    file: "policies/acceptable-use-policy.md"
+    owner: "ISB"
+    version: "1.1"
+    review_cadence_months: 12
+    last_reviewed: "2026-06-15"
+    annex_a: ["A.5.10", "A.8.1", "A.7.7"]
+
+  - id: pol-access
+    title: "Access Control Policy"
+    file: "policies/access-control-policy.md"
+    owner: "ISB"
+    version: "1.3"
+    review_cadence_months: 12
+    last_reviewed: "2026-07-01"
+    annex_a: ["A.5.15", "A.5.18", "A.8.2", "A.8.5"]
+
+  - id: pol-supplier
+    title: "Supplier Security Policy"
+    file: "policies/supplier-security-policy.md"
+    owner: "Compliance Officer"
+    version: "1.0"
+    review_cadence_months: 12
+    last_reviewed: "2025-08-01"
+    annex_a: ["A.5.19", "A.5.20", "A.5.22"]
+
+  - id: pol-incident
+    title: "Incident Management Policy"
+    file: "policies/incident-management-policy.md"
+    owner: "ISB"
+    version: "1.1"
+    review_cadence_months: 12
+    last_reviewed: "2026-09-01"
+    annex_a: ["A.5.24", "A.5.25", "A.5.26", "A.5.28"]

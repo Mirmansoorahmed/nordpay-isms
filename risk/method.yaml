@@ -1,0 +1,61 @@
+# ISO/IEC 27001:2022 clause 6.1.2 — information security risk method
+# 5x5 likelihood x impact matrix. Score = likelihood * impact (1..25).
+# Risk owners are named as ROLES, never real people (R-6.3).
+
+method: "5x5 likelihood x impact, score = likelihood x impact"
+scale_min: 1
+scale_max: 5
+
+likelihood:
+  - level: 1
+    label: "Rare"
+    meaning: "Not expected in a normal year of operation."
+  - level: 2
+    label: "Unlikely"
+    meaning: "Could happen, but we would be surprised to see it this year."
+  - level: 3
+    label: "Possible"
+    meaning: "Might happen once in a year given current exposure."
+  - level: 4
+    label: "Likely"
+    meaning: "Expected to happen one or more times this year."
+  - level: 5
+    label: "Almost certain"
+    meaning: "Happening already or expected repeatedly without action."
+
+impact:
+  - level: 1
+    label: "Negligible"
+    meaning: "Minor inconvenience, no customer or regulatory effect."
+  - level: 2
+    label: "Minor"
+    meaning: "Small service degradation or limited internal data exposure."
+  - level: 3
+    label: "Moderate"
+    meaning: "Noticeable customer impact or a reportable near-miss."
+  - level: 4
+    label: "Major"
+    meaning: "Significant outage, data breach, or a reportable major ICT incident."
+  - level: 5
+    label: "Severe"
+    meaning: "Systemic loss of payment service, large breach, or regulatory sanction."
+
+# Acceptance bands must cover scores 1..25 with no gaps and no overlaps.
+# accept_role is the role allowed to accept residual risk in that band.
+acceptance:
+  - name: "low"
+    min_score: 1
+    max_score: 4
+    accept_role: "ISB"
+  - name: "medium"
+    min_score: 5
+    max_score: 9
+    accept_role: "Head of Engineering"
+  - name: "high"
+    min_score: 10
+    max_score: 15
+    accept_role: "CTO"
+  - name: "critical"
+    min_score: 16
+    max_score: 25
+    accept_role: "CEO"
