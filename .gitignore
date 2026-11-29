@@ -1,7 +1,7 @@
 # Generated artefacts — never committed
 out/
 
-# Kiro workspace config
+# Local workspace config
 .kiro/
 
 # Python

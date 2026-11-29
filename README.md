@@ -3,6 +3,8 @@
 ISO/IEC 27001:2022 ISMS-as-code for a **fictional** Berlin payment fintech
 (NordPay GmbH), mapped to DORA.
 
+**Read more:** [Case study (PDF)](docs/report.pdf) · [Design decisions](DESIGN-DECISIONS.md) · [Architecture](docs/diagrams/architecture-handdrawn.png)
+
 ---
 
 ## What this is
@@ -39,6 +41,8 @@ isms build                # writes out/isms.xlsx, out/isms-handbook.pdf, out/ris
 > Re-run `isms build` and these regenerate. If an input is missing, the output
 > says **"not measured"** rather than inventing a number.
 
+![Architecture of the ISMS as code: evidence is imported, validated, and exported without upgrading control status.](docs/diagrams/architecture-handdrawn.png)
+
 ---
 
 ## 15-minute tour
@@ -67,18 +71,6 @@ Read in this order:
 
 ### How it fits together
 
-```
-context / risk / policies / audit / review  (source you review by hand)
-                 +
-data/soa.json    (imported from the companion repo, read-only)
-                 |
-            isms validate   -> schemas + cross-checks
-                 |
-            isms build       -> KPIs + 5x5 heat map
-                 |
-            out/isms.xlsx, out/isms-handbook.pdf, out/risk-treatment-plan.md
-```
-
 Validation is two layers: JSON Schema for structure, plus cross-checks schemas
 can't express — every risk's Annex A IDs must resolve against the SoA (hard
 error), acceptance bands must cover 1..25 with no gaps, every interested party
@@ -97,6 +89,44 @@ pipeline, which scans NordPay's (fictional) Azure infrastructure-as-code:
 That repo answers "do the controls work in the cloud?". This repo answers "is
 there an ISMS running around them?". The imported file, its source commit and
 record shape are documented in [`data/README.md`](data/README.md).
+
+---
+
+## How I built this
+
+What I owned:
+
+- **The operating model:** a separate organisational ISMS that imports control
+  status from the evidence pipeline and never upgrades it. A control is passing
+  only when the imported status already says `pass`.
+- **The method and the register:** a 5x5 likelihood × impact method with
+  acceptance bands covering scores 1..25, and 20 payment-fintech risks mapped to
+  Annex A and, where relevant, to DORA.
+- **Validation and KPIs:** schema checks plus the cross-checks a schema cannot
+  express, six KPIs with a "not measured" path, and a validate-first build that
+  writes nothing on failure.
+- **The policy and review pack:** five short policies (English with a German
+  summary), an audit programme with findings, and a worked management review
+  that uses only repository-derived values.
+
+### What didn't work, and what I changed
+
+1. **The handbook PDF crashed on a current fpdf2 install.** After the first
+   heading, fpdf2 2.9 leaves the write position at the right margin, so the next
+   `multi_cell` is told there is no horizontal space. The end-to-end build test
+   failed; the workbook had been written, the PDF and treatment plan had not. I
+   now return every block to the left margin and re-ran the suite: **34 passed,
+   0 failed**, and `isms build` writes all three artefacts.
+2. **A clean validation log would have hidden the real risk posture.** Fourteen
+   residual risks sit in the medium band and are explicitly not accepted. I
+   considered recording formal acceptances just to silence the warnings. I kept
+   the flags. The KPI is 14 open risks above acceptance, on purpose.
+3. **A mock Statement of Applicability would have looked greener.** It would
+   also have been a lie. I imported the real companion export — 15 of 91
+   applicable controls are automated and still `partial`, and none are `pass` —
+   and I refused to upgrade that status locally.
+
+The reasoning behind these choices is in [DESIGN-DECISIONS.md](DESIGN-DECISIONS.md).
 
 ---
 
@@ -121,7 +151,7 @@ record shape are documented in [`data/README.md`](data/README.md).
 
 ```bash
 pip install -e ".[dev]"
-pytest -q          # 34 tests: validator, KPI maths, heat map, end-to-end build
+pytest -q          # 34 passed: validator, KPI maths, heat map, end-to-end build
 isms validate
 isms build
 ```
@@ -143,5 +173,9 @@ data/        soa.json imported from the companion repo
 schemas/     JSON Schema per YAML type
 src/isms/    the CLI (loader, validate, soa, kpis, heatmap, export_*, cli)
 tests/       pytest suite
-docs/spec/   requirements / design / tasks
+docs/        case-study PDF, architecture diagram, and the approved spec
 ```
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

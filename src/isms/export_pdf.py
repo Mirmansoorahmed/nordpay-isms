@@ -110,19 +110,30 @@ def _write_fpdf(lines: list[tuple[str, str]], out_path: Path) -> None:
     pdf = FPDF(format="A4", unit="mm")
     pdf.set_auto_page_break(auto=True, margin=15)
     pdf.add_page()
+    # fpdf2 2.8+ defaults new_x to RIGHT, so a subsequent multi_cell(w=0)
+    # has no remaining width and raises FPDFException. Always return to the
+    # left margin after each block.
+    try:
+        from fpdf.enums import XPos, YPos
+
+        mc_kw = {"new_x": XPos.LMARGIN, "new_y": YPos.NEXT}
+    except ImportError:  # pragma: no cover
+        mc_kw = {}
+
     for style, text in lines:
         safe = text.encode("latin-1", "replace").decode("latin-1")
         if style == "h1":
             pdf.set_font("Helvetica", "B", 18)
             pdf.ln(2)
-            pdf.multi_cell(0, 9, safe)
+            pdf.multi_cell(0, 9, safe, **mc_kw)
         elif style == "h2":
             pdf.set_font("Helvetica", "B", 13)
             pdf.ln(3)
-            pdf.multi_cell(0, 7, safe)
+            pdf.multi_cell(0, 7, safe, **mc_kw)
         else:
             pdf.set_font("Helvetica", "", 10)
-            pdf.multi_cell(0, 5, safe)
+            pdf.multi_cell(0, 5, safe, **mc_kw)
+        pdf.set_x(pdf.l_margin)
     pdf.output(str(out_path))
 
 
