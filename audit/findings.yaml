@@ -1,0 +1,78 @@
+# Machine-readable internal-audit findings for KPI maths (R-AUD.2, R-KPI.1).
+# These correspond to the sample audit report in audit/report-sample.md.
+# Classification: major | minor | observation. Status: open | in-progress | closed.
+# CAPA = corrective/preventive action. on_time is set when a finding is closed:
+# true if closed on or before due_date, false otherwise.
+
+findings:
+  - id: F-2026-01
+    title: "Privileged-access reviews not performed on schedule"
+    classification: major
+    clause: "A.8.2"
+    status: in-progress
+    capa:
+      action: "Introduce quarterly privileged-access review with sign-off."
+      owner: "ISB"
+      due_date: "2026-12-31"
+      closed_date: null
+      on_time: null
+
+  - id: F-2026-02
+    title: "Backup restore tests not evidenced for the payment database"
+    classification: major
+    clause: "A.8.13"
+    status: open
+    capa:
+      action: "Run and record a full restore test; schedule recurring tests."
+      owner: "Cloud platform"
+      due_date: "2027-01-31"
+      closed_date: null
+      on_time: null
+
+  - id: F-2026-03
+    title: "Two leavers retained group membership past their end date"
+    classification: minor
+    clause: "A.5.18"
+    status: closed
+    capa:
+      action: "Automate deprovisioning trigger from HR offboarding."
+      owner: "ISB"
+      due_date: "2026-10-31"
+      closed_date: "2026-10-20"
+      on_time: true
+
+  - id: F-2026-04
+    title: "Supplier security clauses missing from one processor contract"
+    classification: minor
+    clause: "A.5.20"
+    status: closed
+    capa:
+      action: "Add standard security addendum; review remaining contracts."
+      owner: "Compliance Officer"
+      due_date: "2026-09-30"
+      closed_date: "2026-10-12"
+      on_time: false
+
+  - id: F-2026-05
+    title: "Log retention window shorter than the incident-evidence policy"
+    classification: observation
+    clause: "A.8.15"
+    status: closed
+    capa:
+      action: "Extend log retention to match the evidence-handling procedure."
+      owner: "ISB"
+      due_date: "2026-11-15"
+      closed_date: "2026-11-10"
+      on_time: true
+
+  - id: F-2026-06
+    title: "Awareness training completion below target for new joiners"
+    classification: observation
+    clause: "A.6.3"
+    status: open
+    capa:
+      action: "Add training to onboarding checklist with manager sign-off."
+      owner: "Head of People"
+      due_date: "2027-01-15"
+      closed_date: null
+      on_time: null

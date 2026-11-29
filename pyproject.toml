@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nordpay-isms"
+version = "0.1.0"
+description = "ISO/IEC 27001:2022 ISMS-as-code for a fictional Berlin payment fintech (NordPay GmbH)"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Mir Mansoor Ahmed" }]
+license = { text = "MIT" }
+dependencies = [
+    "pyyaml>=6.0",
+    "jsonschema>=4.0",
+    "openpyxl>=3.1",
+    "fpdf2>=2.7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+isms = "isms.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+isms = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
