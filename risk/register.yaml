@@ -1,0 +1,268 @@
+# ISO/IEC 27001:2022 risk register for NordPay GmbH (fictional).
+# Scores are NOT stored: the CLI computes score = likelihood * impact so the
+# matrix can never drift from the inputs (design 4.3).
+# annex_a IDs must resolve against data/soa.json (R-RR.5).
+# Where a residual score exceeds its acceptance band, acceptance.accepted must be
+# true with decided_by/date (R-RR.6).
+# DORA article numbers are referenced where the risk is DORA-relevant (R-RR.3).
+
+risks:
+  - id: R-01
+    title: "Compromise of privileged Azure identity"
+    description: "An attacker or insider gains high-privilege access to the Azure control plane and can alter or exfiltrate payment data."
+    asset: "Azure control plane and subscription RBAC"
+    threat: "Credential theft, phishing, or over-broad role assignment."
+    owner: "ISB"
+    inherent: { likelihood: 4, impact: 5 }
+    treatment: { option: modify, summary: "Enforce MFA, least-privilege RBAC, no standing subscription Owner, privileged-access reviews." }
+    residual: { likelihood: 2, impact: 5 }
+    annex_a: ["A.8.2", "A.8.5", "A.5.15", "A.5.18"]
+    dora: ["Article 9"]
+    acceptance: { accepted: true, decided_by: "CTO", date: "2026-10-05" }
+
+  - id: R-02
+    title: "Cardholder data exposure through misconfiguration"
+    description: "Storage or database holding cardholder or merchant data is exposed by an insecure configuration or missing encryption."
+    asset: "Payment data stores (Azure)"
+    threat: "Misconfiguration, missing encryption at rest, public exposure."
+    owner: "Cloud platform"
+    inherent: { likelihood: 3, impact: 5 }
+    treatment: { option: modify, summary: "Config-as-code checks, encryption with managed keys, private endpoints, data classification." }
+    residual: { likelihood: 2, impact: 4 }
+    annex_a: ["A.8.24", "A.5.12", "A.8.9", "A.8.3"]
+    dora: ["Article 9"]
+    acceptance: { accepted: false }
+
+  - id: R-03
+    title: "Payment service outage from single-region dependency"
+    description: "A regional Azure failure takes the payment platform offline because redundancy is incomplete."
+    asset: "Payment processing services"
+    threat: "Cloud region outage, lack of failover."
+    owner: "CTO"
+    inherent: { likelihood: 3, impact: 5 }
+    treatment: { option: modify, summary: "Multi-zone deployment, redundancy of processing, tested recovery runbooks." }
+    residual: { likelihood: 2, impact: 4 }
+    annex_a: ["A.8.14", "A.5.29", "A.5.30"]
+    dora: ["Article 11", "Article 12"]
+    acceptance: { accepted: false }
+
+  - id: R-04
+    title: "Account takeover and payment fraud"
+    description: "Attackers take over customer accounts and initiate fraudulent payments."
+    asset: "Customer authentication and payment initiation"
+    threat: "Credential stuffing, phishing, weak authentication."
+    owner: "Head of Product"
+    inherent: { likelihood: 4, impact: 4 }
+    treatment: { option: modify, summary: "Strong customer authentication, anomaly monitoring, rate limiting, fraud rules." }
+    residual: { likelihood: 2, impact: 4 }
+    annex_a: ["A.8.5", "A.8.16", "A.5.15"]
+    dora: ["Article 9"]
+    acceptance: { accepted: false }
+
+  - id: R-05
+    title: "Critical third-party ICT provider failure"
+    description: "A critical supplier (core ledger or acquiring bank connection) suffers an outage or breach affecting NordPay."
+    asset: "Third-party ICT services"
+    threat: "Supplier outage, breach, or concentration risk."
+    owner: "CTO"
+    inherent: { likelihood: 3, impact: 5 }
+    treatment: { option: modify, summary: "Supplier due diligence, contractual security clauses, exit plans, monitoring." }
+    residual: { likelihood: 3, impact: 4 }
+    annex_a: ["A.5.19", "A.5.20", "A.5.22"]
+    dora: ["Article 28", "Article 29"]
+    acceptance: { accepted: true, decided_by: "CTO", date: "2026-10-05" }
+
+  - id: R-06
+    title: "Unlogged or unmonitored security events"
+    description: "A breach goes undetected because logging or monitoring of key systems is incomplete."
+    asset: "Security logging and monitoring"
+    threat: "Gaps in log collection, no alerting on anomalies."
+    owner: "ISB"
+    inherent: { likelihood: 3, impact: 4 }
+    treatment: { option: modify, summary: "Centralised logging, anomaly detection, retention aligned to DORA." }
+    residual: { likelihood: 2, impact: 3 }
+    annex_a: ["A.8.15", "A.8.16"]
+    dora: ["Article 10"]
+    acceptance: { accepted: false }
+
+  - id: R-07
+    title: "Insecure software change reaching production"
+    description: "A change with a security defect is deployed to the payment platform without adequate review or testing."
+    asset: "Deployment pipeline"
+    threat: "Weak change management, missing security testing."
+    owner: "Head of Engineering"
+    inherent: { likelihood: 3, impact: 4 }
+    treatment: { option: modify, summary: "Change management, security testing before release, separation of environments." }
+    residual: { likelihood: 2, impact: 3 }
+    annex_a: ["A.8.32", "A.8.29", "A.8.31"]
+    dora: ["Article 8"]
+    acceptance: { accepted: false }
+
+  - id: R-08
+    title: "Unpatched technical vulnerability exploited"
+    description: "A known vulnerability in a dependency or OS is exploited before it is patched."
+    asset: "Platform runtime and dependencies"
+    threat: "Delayed patching, unmanaged vulnerabilities."
+    owner: "Head of Engineering"
+    inherent: { likelihood: 4, impact: 4 }
+    treatment: { option: modify, summary: "Vulnerability management, SLAs for patching, malware protection." }
+    residual: { likelihood: 3, impact: 3 }
+    annex_a: ["A.8.8", "A.8.7"]
+    dora: ["Article 9"]
+    acceptance: { accepted: false }
+
+  - id: R-09
+    title: "Insider misuse of access to payment systems"
+    description: "A staff member abuses legitimate access to view or alter payment data."
+    asset: "Payment systems and data"
+    threat: "Malicious or negligent insider, lack of segregation of duties."
+    owner: "ISB"
+    inherent: { likelihood: 2, impact: 4 }
+    treatment: { option: modify, summary: "Segregation of duties, access reviews, logging of privileged actions." }
+    residual: { likelihood: 2, impact: 3 }
+    annex_a: ["A.5.3", "A.8.2", "A.5.18"]
+    dora: []
+    acceptance: { accepted: false }
+
+  - id: R-10
+    title: "Phishing leading to credential compromise"
+    description: "Staff are tricked into revealing credentials, giving attackers a foothold."
+    asset: "Staff identities"
+    threat: "Phishing and social engineering."
+    owner: "Head of People"
+    inherent: { likelihood: 4, impact: 3 }
+    treatment: { option: modify, summary: "Security awareness training, phishing-resistant MFA, reporting channel." }
+    residual: { likelihood: 3, impact: 2 }
+    annex_a: ["A.6.3", "A.8.5", "A.6.8"]
+    dora: []
+    acceptance: { accepted: false }
+
+  - id: R-11
+    title: "Loss of key personnel knowledge"
+    description: "A key engineer leaves and critical platform knowledge is lost, slowing recovery and change."
+    asset: "Operational knowledge"
+    threat: "Key-person dependency, poor documentation."
+    owner: "Head of Engineering"
+    inherent: { likelihood: 3, impact: 3 }
+    treatment: { option: modify, summary: "Documented operating procedures, cross-training, handover on leaving." }
+    residual: { likelihood: 2, impact: 3 }
+    annex_a: ["A.5.37", "A.6.5"]
+    dora: []
+    acceptance: { accepted: false }
+
+  - id: R-12
+    title: "Data loss from inadequate backups"
+    description: "Payment or configuration data cannot be restored after corruption or ransomware because backups are incomplete or untested."
+    asset: "Backups"
+    threat: "Ransomware, corruption, untested restore."
+    owner: "Cloud platform"
+    inherent: { likelihood: 3, impact: 5 }
+    treatment: { option: modify, summary: "Automated backups, immutable copies, regular restore tests." }
+    residual: { likelihood: 2, impact: 4 }
+    annex_a: ["A.8.13", "A.5.29"]
+    dora: ["Article 12"]
+    acceptance: { accepted: false }
+
+  - id: R-13
+    title: "Weak network segmentation exposes payment zone"
+    description: "A compromise in a lower-trust zone spreads to the payment processing network."
+    asset: "Network architecture"
+    threat: "Flat network, missing segmentation or filtering."
+    owner: "Cloud platform"
+    inherent: { likelihood: 3, impact: 4 }
+    treatment: { option: modify, summary: "Network segmentation, firewalls, service security controls." }
+    residual: { likelihood: 2, impact: 3 }
+    annex_a: ["A.8.20", "A.8.22", "A.8.21"]
+    dora: ["Article 9"]
+    acceptance: { accepted: false }
+
+  - id: R-14
+    title: "Non-compliance with DORA incident reporting"
+    description: "A major ICT incident is not reported to BaFin within DORA timelines, leading to regulatory sanction."
+    asset: "Incident reporting process"
+    threat: "Unclear process, missed classification or deadline."
+    owner: "Compliance Officer"
+    inherent: { likelihood: 3, impact: 4 }
+    treatment: { option: modify, summary: "Incident classification criteria, reporting runbook, defined regulator contact." }
+    residual: { likelihood: 2, impact: 3 }
+    annex_a: ["A.5.24", "A.5.25", "A.5.5"]
+    dora: ["Article 17", "Article 19"]
+    acceptance: { accepted: false }
+
+  - id: R-15
+    title: "GDPR breach of customer personal data"
+    description: "Personal data is processed or exposed unlawfully, triggering GDPR obligations and fines."
+    asset: "Customer personal data"
+    threat: "Over-collection, weak protection, missing breach process."
+    owner: "Data Protection Officer"
+    inherent: { likelihood: 3, impact: 4 }
+    treatment: { option: modify, summary: "Data minimisation, privacy controls, breach notification process, masking." }
+    residual: { likelihood: 2, impact: 3 }
+    annex_a: ["A.5.34", "A.8.11", "A.8.10"]
+    dora: []
+    acceptance: { accepted: false }
+
+  - id: R-16
+    title: "Secrets leaked in code or configuration"
+    description: "API keys or credentials are committed to a repo or config and harvested by an attacker."
+    asset: "Secrets and keys"
+    threat: "Hard-coded secrets, no secret scanning."
+    owner: "Head of Engineering"
+    inherent: { likelihood: 4, impact: 4 }
+    treatment: { option: modify, summary: "Secret management vault, secret scanning, rotation, no secrets in code." }
+    residual: { likelihood: 2, impact: 3 }
+    annex_a: ["A.5.17", "A.8.4", "A.8.24"]
+    dora: ["Article 9"]
+    acceptance: { accepted: false }
+
+  - id: R-17
+    title: "Lost or stolen endpoint exposing data"
+    description: "A laptop with cached payment or customer data is lost and not adequately protected."
+    asset: "Staff endpoints"
+    threat: "Theft or loss of unmanaged / unencrypted device."
+    owner: "ISB"
+    inherent: { likelihood: 3, impact: 3 }
+    treatment: { option: modify, summary: "Device encryption, MDM, remote wipe, clear-screen rules." }
+    residual: { likelihood: 2, impact: 2 }
+    annex_a: ["A.8.1", "A.7.7"]
+    dora: []
+    acceptance: { accepted: false }
+
+  - id: R-18
+    title: "DDoS against public payment endpoints"
+    description: "A volumetric or application-layer attack makes the payment API unavailable to customers and merchants."
+    asset: "Public payment API"
+    threat: "Distributed denial-of-service."
+    owner: "CTO"
+    inherent: { likelihood: 3, impact: 4 }
+    treatment: { option: modify, summary: "DDoS protection, rate limiting, capacity headroom, web filtering." }
+    residual: { likelihood: 3, impact: 3 }
+    annex_a: ["A.8.6", "A.8.23", "A.8.21"]
+    dora: ["Article 11"]
+    acceptance: { accepted: true, decided_by: "Head of Engineering", date: "2026-10-05" }
+
+  - id: R-19
+    title: "Evidence not retained for incident investigation"
+    description: "After an incident, evidence is incomplete or overwritten, hampering investigation and regulatory reporting."
+    asset: "Incident evidence"
+    threat: "Short log retention, no evidence-handling procedure."
+    owner: "ISB"
+    inherent: { likelihood: 2, impact: 3 }
+    treatment: { option: modify, summary: "Evidence collection procedure, protected retention, aligned log retention." }
+    residual: { likelihood: 2, impact: 2 }
+    annex_a: ["A.5.28", "A.8.15", "A.5.27"]
+    dora: ["Article 13"]
+    acceptance: { accepted: false }
+
+  - id: R-20
+    title: "Shadow use of unapproved cloud services"
+    description: "Staff adopt unvetted SaaS tools that process company or customer data outside the ISMS."
+    asset: "Information assets"
+    threat: "Shadow IT, unmanaged data processing."
+    owner: "ISB"
+    inherent: { likelihood: 3, impact: 3 }
+    treatment: { option: modify, summary: "Acceptable use policy, asset inventory, cloud service requirements, web filtering." }
+    residual: { likelihood: 2, impact: 2 }
+    annex_a: ["A.5.10", "A.5.9", "A.5.23"]
+    dora: []
+    acceptance: { accepted: false }

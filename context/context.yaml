@@ -1,0 +1,108 @@
+# ISO/IEC 27001:2022 clause 4 — context of the organisation
+# NordPay GmbH is a FICTIONAL 60-person payment fintech in Berlin, running on
+# Azure, supervised by BaFin and in scope for DORA. Nothing here is real.
+
+organisation: "NordPay GmbH (fictional)"
+prepared_by: "Northwind Advisory (fictional consultancy)"
+date: "2026-10-01"
+
+scope_statement: >-
+  The ISMS covers the design, operation and support of NordPay GmbH's card and
+  account-to-account payment platform hosted on Microsoft Azure (West Europe),
+  the staff who build and run it, and the supporting corporate IT used to process
+  cardholder, merchant and settlement data. It covers the Berlin head office and
+  all remote staff. Physical data-centre controls are inherited from Azure and
+  are out of NordPay's direct control; they are managed through the cloud
+  provider interface rather than owned here.
+
+issues:
+  - type: internal
+    text: "Small security team (one ISB plus two engineers) carrying ISO 27001, DORA and day-to-day operations."
+    owner: "ISB"
+  - type: internal
+    text: "Rapid feature delivery on Azure can outpace change and risk review if not built into the pipeline."
+    owner: "Head of Engineering"
+  - type: internal
+    text: "Payment and settlement logic concentrates financial and reputational risk in a few services."
+    owner: "CTO"
+  - type: internal
+    text: "Key knowledge about the platform sits with a handful of people (key-person dependency)."
+    owner: "Head of Engineering"
+  - type: external
+    text: "BaFin supervision and DORA obligations set hard expectations on ICT risk, incident reporting and third-party oversight."
+    owner: "Compliance Officer"
+  - type: external
+    text: "Card-scheme and PCI-adjacent expectations from acquiring partners."
+    owner: "Compliance Officer"
+  - type: external
+    text: "Concentration risk from relying on a single hyperscale cloud provider."
+    owner: "CTO"
+  - type: external
+    text: "Active fraud and account-takeover threat landscape targeting payment providers."
+    owner: "ISB"
+
+interested_parties:
+  - party: "BaFin (financial supervisory authority)"
+    needs:
+      - "Demonstrable ICT risk management under DORA."
+      - "Timely reporting of major ICT-related incidents."
+    owner: "Compliance Officer"
+  - party: "Customers (account holders and payers)"
+    needs:
+      - "Confidentiality and integrity of their payment data."
+      - "Availability of the payment service."
+    owner: "Head of Product"
+  - party: "Merchants"
+    needs:
+      - "Reliable settlement and accurate transaction records."
+      - "Protection of merchant and transaction data."
+    owner: "Head of Product"
+  - party: "Acquiring bank and card schemes"
+    needs:
+      - "Adherence to scheme security and operational rules."
+      - "Controlled change and incident handling on shared rails."
+    owner: "Compliance Officer"
+  - party: "Employees"
+    needs:
+      - "Clear security rules that do not block legitimate work."
+      - "Training and a safe way to report incidents."
+    owner: "Head of People"
+  - party: "Cloud provider (Microsoft Azure)"
+    needs:
+      - "Correct and secure configuration of the services NordPay consumes."
+      - "Respect for the shared-responsibility boundary."
+    owner: "CTO"
+  - party: "Investors / board"
+    needs:
+      - "Proportionate, evidenced management of security and regulatory risk."
+    owner: "CEO"
+  - party: "Data subjects under GDPR"
+    needs:
+      - "Lawful, minimised processing and protection of personal data."
+    owner: "Data Protection Officer"
+
+interfaces:
+  - name: "iso27001-evidence-as-code (companion repo)"
+    direction: inbound
+    dependency: "Source of imported control status (data/soa.json)."
+    notes: >-
+      Provides the Statement of Applicability with automated evidence for 15 of
+      93 Annex A controls. This ISMS imports that status and never upgrades it
+      locally. Repo:
+      https://github.com/Mirmansoorahmed/infrastructure-as-code-audit-evidence-pipeline
+  - name: "Microsoft Azure (West Europe)"
+    direction: bidirectional
+    dependency: "Hosting platform for the payment services; shared-responsibility model applies."
+    notes: "Physical and lower-stack controls inherited from Azure; NordPay owns configuration and identity."
+  - name: "Acquiring bank / card schemes"
+    direction: bidirectional
+    dependency: "Clearing and settlement of card transactions."
+    notes: "Shared operational and security rules; incident and change coordination."
+  - name: "Core banking / ledger provider"
+    direction: outbound
+    dependency: "Account-to-account settlement and ledger of record."
+    notes: "Third-party dependency tracked under supplier security and DORA Article 28."
+  - name: "BaFin / DORA incident reporting channel"
+    direction: outbound
+    dependency: "Regulatory reporting route for major ICT incidents."
+    notes: "Governed by the incident management policy and DORA Article 19."
